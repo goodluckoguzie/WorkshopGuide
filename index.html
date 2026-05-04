@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QAHE Lab Equipment Workshop Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #1a3a5c;
+            --secondary: #2a9d8f;
+            --accent: #e76f51;
+            --light: #f8f9fa;
+            --dark: #1d3557;
+            --text: #264653;
+            --muted: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .slides-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        .slide.prev {
+            transform: translateX(-100px);
+        }
+
+        /* Slide Themes */
+        .slide.title {
+            background: linear-gradient(135deg, #1a3a5c 0%, #2a9d8f 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .slide.content {
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .slide.dark {
+            background: linear-gradient(135deg, #1d3557 0%, #264653 100%);
+            color: white;
+        }
+
+        .slide.accent {
+            background: linear-gradient(135deg, #2a9d8f 0%, #1a3a5c 100%);
+            color: white;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 700;
+            margin-bottom: 0.5em;
+            line-height: 1.2;
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 600;
+            margin-bottom: 0.8em;
+            color: var(--primary);
+        }
+
+        .slide.dark h2, .slide.title h2, .slide.accent h2 {
+            color: white;
+        }
+
+        h3 {
+            font-size: clamp(1.1rem, 2vw, 1.5rem);
+            font-weight: 600;
+            margin: 1em 0 0.5em;
+            color: var(--secondary);
+        }
+
+        .slide.dark h3, .slide.title h3, .slide.accent h3 {
+            color: #a8dadc;
+        }
+
+        p {
+            font-size: clamp(0.95rem, 1.5vw, 1.2rem);
+            line-height: 1.7;
+            max-width: 900px;
+            margin-bottom: 1em;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            max-width: 900px;
+        }
+
+        ul li {
+            font-size: clamp(0.9rem, 1.4vw, 1.1rem);
+            line-height: 1.7;
+            padding: 0.4em 0 0.4em 1.8em;
+            position: relative;
+        }
+
+        ul li::before {
+            content: "\25B8";
+            position: absolute;
+            left: 0;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+
+        .slide.dark ul li::before, .slide.title ul li::before, .slide.accent ul li::before {
+            color: #a8dadc;
+        }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            max-width: 1000px;
+            overflow-x: auto;
+            margin: 1em 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.8rem, 1.2vw, 1rem);
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        tr:nth-child(even) { background: rgba(42, 157, 143, 0.08); }
+        tr:hover { background: rgba(42, 157, 143, 0.15); }
+
+        .slide.dark table th, .slide.accent table th {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .slide.dark table td, .slide.accent table td {
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .slide.dark tr:nth-child(even), .slide.accent tr:nth-child(even) {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* Navigation */
+        .nav-arrows {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.3);
+            border-color: white;
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            z-index: 100;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            transition: width 0.3s;
+            z-index: 100;
+        }
+
+        /* Title Slide Special */
+        .title-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            margin-bottom: 2em;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .title h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            margin-bottom: 0.3em;
+        }
+
+        .title-subtitle {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            opacity: 0.9;
+            margin-bottom: 2em;
+        }
+
+        .title-meta {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 2em;
+        }
+
+        .title-meta-item {
+            text-align: center;
+        }
+
+        .title-meta-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.7;
+            margin-bottom: 4px;
+        }
+
+        .title-meta-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Two Column Layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 40px 30px; }
+            .two-col { grid-template-columns: 1fr; gap: 20px; }
+            .nav-btn { width: 40px; height: 40px; font-size: 1.2rem; }
+            .title-meta { gap: 20px; }
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            color: rgba(255,255,255,0.4);
+            font-size: 0.75rem;
+            z-index: 100;
+        }
+
+        kbd {
+            background: rgba(255,255,255,0.15);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        /* Highlight boxes */
+        .highlight-box {
+            background: rgba(42, 157, 143, 0.1);
+            border-left: 4px solid var(--secondary);
+            padding: 16px 20px;
+            margin: 1em 0;
+            border-radius: 0 8px 8px 0;
+            max-width: 900px;
+        }
+
+        .slide.dark .highlight-box, .slide.accent .highlight-box {
+            background: rgba(255,255,255,0.1);
+            border-left-color: #a8dadc;
+        }
+
+        /* Responsive slide content */
+        .slide > * { max-width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="keyboard-hint">Use <kbd>&larr;</kbd> <kbd>&rarr;</kbd> or arrows to navigate</div>
+
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slides-container" id="slidesContainer">
+
+        <!-- SLIDE 1: Title -->
+        <div class="slide title active">
+            <div class="title-badge">QA Higher Education</div>
+            <h1>Lab Equipment Workshop</h1>
+            <p class="title-subtitle">Organiser Guide for Students & Staff</p>
+            <div class="title-meta">
+                <div class="title-meta-item">
+                    <div class="title-meta-label">Time</div>
+                    <div class="title-meta-value">12:00 - 17:30</div>
+                </div>
+                <div class="title-meta-item">
+                    <div class="title-meta-label">Team</div>
+                    <div class="title-meta-value">Fatima, Promise & Goodluck</div>
+                </div>
+                <div class="title-meta-item">
+                    <div class="title-meta-label">Department</div>
+                    <div class="title-meta-value">Lab Management Team</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 2: Workshop Overview -->
+        <div class="slide content">
+            <h2>Workshop Overview</h2>
+            <p>This half-day workshop introduces students and staff to the QAHE Lab Equipment Request System. The session covers all implemented forms, workflows, and provides hands-on demonstrations of available IoT and computing devices.</p>
+            <h3>Objectives</h3>
+            <ul>
+                <li>Introduce the Lab Equipment System to all users</li>
+                <li>Map each piece of equipment to its relevant academic module</li>
+                <li>Demonstrate how to submit and track device requests and returns</li>
+                <li>Showcase available IoT and computing equipment with practical examples</li>
+                <li>Train staff on inventory management and seminar equipment tracking</li>
+                <li>Provide printed guidance documentation and device reference images</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 3: Modules & Audience -->
+        <div class="slide dark">
+            <h2>Modules Covered</h2>
+            <div class="two-col">
+                <div>
+                    <ul>
+                        <li><strong>CT3102</strong> - Robots</li>
+                        <li><strong>COM117</strong> - Physical Computing</li>
+                        <li><strong>QH0427</strong> - Introduction to Networks and Security</li>
+                        <li><strong>QH0308</strong> - Foundation Computing</li>
+                        <li><strong>COM683</strong> - Embedded Intelligence</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Target Audience</h3>
+                    <ul>
+                        <li>Students requiring lab devices for coursework, lab sessions, and dissertations</li>
+                        <li>Academic staff managing seminars and bulk equipment requests</li>
+                        <li>Technicians and support staff managing inventory</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 4: Team Roles -->
+        <div class="slide accent">
+            <h2>Team Roles & Responsibilities</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Team Member</th><th>Primary Role</th><th>Responsibilities</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Promise</strong></td><td>Host & Facilitator and System Expert</td><td>Welcome, introduce objectives, lead quiz and Q&A</td></tr>
+                        <tr><td><strong>Fatima (Areej)</strong></td><td>System Expert</td><td>Demonstrate all forms, explain workflows, answer technical questions</td></tr>
+                        <tr><td><strong>Goodluck</strong></td><td>Device Specialist</td><td>Lead IoT demonstrations, present inventory guide with images, explain devices</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="highlight-box">
+                All team members should arrive by <strong>11:30 AM</strong> to set up and test equipment. Each member must be familiar with the full system, even when leading a specific section.
+            </div>
+        </div>
+
+        <!-- SLIDE 5: Agenda -->
+        <div class="slide content">
+            <h2>Workshop Agenda (12:00 - 17:30)</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Time</th><th>Activity</th><th>Led By</th><th>Duration</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>12:00</td><td>Welcome & Introduction</td><td>Promise</td><td>15 min</td></tr>
+                        <tr><td>12:15</td><td>Device Inventory Guide Walkthrough</td><td>Goodluck & Fatima</td><td>40 min</td></tr>
+                        <tr><td>12:55</td><td>Break</td><td>All</td><td>15 min</td></tr>
+                        <tr><td>13:10</td><td>IoT Device Demonstrations</td><td>Team Members</td><td>45 min</td></tr>
+                        <tr><td>13:55</td><td>Hands-on Practical Session</td><td>All Team</td><td>30 min</td></tr>
+                        <tr><td>14:25</td><td>Request Process Training</td><td>Fatima & Promise</td><td>30 min</td></tr>
+                        <tr><td>14:55</td><td>Staff Quiz & Q&A</td><td>Team Members</td><td>25 min</td></tr>
+                        <tr style="background: rgba(231,111,81,0.15);"><td>15:20</td><td><strong>Wrap-up & Feedback / Informal Discussion</strong></td><td>All Team</td><td>130 min</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 6: Session 1 - Welcome -->
+        <div class="slide dark">
+            <h2>1. Introduction & Welcome</h2>
+            <h3>12:00 - 12:15 | Promise</h3>
+            <ul>
+                <li>Promise opens the session and welcomes attendees</li>
+                <li>Introduces the team (Fatima, Promise, Goodluck)</li>
+                <li>Outlines the workshop objectives</li>
+                <li>Ice-breaker: ask attendees to raise hands if they have ever requested lab equipment before</li>
+                <li>Share the printed agenda</li>
+                <li>Confirm everyone has the Device Inventory Guide</li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 7: Session 2 - Device Inventory -->
+        <div class="slide content">
+            <h2>2. Device Inventory Guide Walkthrough</h2>
+            <h3>12:15 - 12:55 | Goodluck & Fatima</h3>
+            <p>Goodluck and Fatima present the Device Inventory & System Guide, showing images of each Arduino board type, shields, sensors, pinout diagrams, and real project examples. Attendees follow along in their printed copies.</p>
+            <div class="two-col">
+                <div>
+                    <ul>
+                        <li>Arduino Uno R3, DFRduino, and LilyPad variants</li>
+                        <li>Arduino Shields (WiFi, Ethernet, motor control, LCD)</li>
+                        <li>Sensors (PIR motion, ultrasonic, flex, temperature, soil moisture)</li>
+                    </ul>
+                </div>
+                <div>
+                    <ul>
+                        <li>Project Examples (ultrasonic distance measurement)</li>
+                        <li>Smart plant watering systems</li>
+                        <li>How each device connects to coursework in COM117 and COM683</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 8: Session 3 - Break -->
+        <div class="slide accent">
+            <h2>3. Break</h2>
+            <h3>12:55 - 13:10 (15 minutes)</h3>
+            <p>A 15-minute refreshment break. Team members check that all demo stations are powered and ready for the hands-on session.</p>
+            <div class="highlight-box">
+                Use this time to: test CrowPi boot, verify Wokwi/Tinkercad browser tabs are open, check laptop component display is set up, and ensure all extension cables and power strips are in place.
+            </div>
+        </div>
+
+        <!-- SLIDE 9: Session 4 - IoT Demos -->
+        <div class="slide content">
+            <h2>4. IoT Device Demonstrations</h2>
+            <h3>13:10 - 13:55 | Team Members (45 min)</h3>
+            <p>Live demonstrations of key equipment. Each device is physically shown or demonstrated on screen, with a brief explanation of its purpose and typical module use.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Device</th><th>Modules Used In</th><th>Demo Lead</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>CrowPi</strong></td><td>COM117 Physical Computing, COM683 Embedded Intelligence</td><td>Goodluck</td></tr>
+                        <tr><td><strong>Simulation</strong> (Wokwi / Tinkercad)</td><td>COM117, COM683, QH0308 - circuit simulation before hardware</td><td>Fatima</td></tr>
+                        <tr><td><strong>Laptop</strong></td><td>QH0427 Network, QH0308 Foundation Computing - hardware identification</td><td>Promise</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 10: Session 5 - Hands-on -->
+        <div class="slide dark">
+            <h2>5. Hands-on Practical Session</h2>
+            <h3>13:55 - 14:25 | All Team Members (30 min)</h3>
+            <p>Attendees break into small groups and rotate through demo stations. Each station is staffed by one team member. Students get 10 minutes per station.</p>
+            <ul>
+                <li><strong>Station 1 - CrowPi:</strong> Boot the Raspberry Pi, run a sensor script, modify LED patterns <em>(Goodluck)</em></li>
+                <li><strong>Station 2 - Simulation (Wokwi / Tinkercad):</strong> Build and simulate circuits online before hardware deployment <em>(Fatima)</em></li>
+                <li><strong>Station 3 - Laptop Components:</strong> Identify CPU, RAM, and drives inside an open chassis <em>(Promise)</em></li>
+            </ul>
+        </div>
+
+        <!-- SLIDE 11: Session 6 - Request Process -->
+        <div class="slide content">
+            <h2>6. Request Process Training</h2>
+            <h3>14:25 - 14:55 | Fatima & Promise (30 min)</h3>
+            <p>Fatima and Promise demonstrate the live forms on screen. Walk through real examples: submitting requests, showing confirmation emails, and marking returns.</p>
+            <div class="two-col">
+                <div>
+                    <h3>Seminar Equipment Form (Staff) - Promise</h3>
+                    <ul>
+                        <li>Show Microsoft Forms login using QA staff account</li>
+                        <li>Fill in a sample Seminar Equipment Form</li>
+                        <li>Show Teams confirmation notification with Request ID</li>
+                        <li>Demonstrate "Mark as Returned" in Teams</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Lab Request Form (Students) - Fatima</h3>
+                    <ul>
+                        <li>Show Student Device Request Form</li>
+                        <li>Explain the B00 ID requirement</li>
+                        <li>Fill in a sample request for Raspberry Pi 4 Kit</li>
+                        <li>Show approval confirmation email</li>
+                        <li>Demonstrate the Return Form process</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 12: Session 7 - Quiz & Wrap-up -->
+        <div class="slide accent">
+            <h2>7. Staff Quiz & Q&A + Wrap-up</h2>
+            <h3>14:55 - 17:30 | Team Members</h3>
+            <div class="two-col">
+                <div>
+                    <h3>Quiz & Q&A (14:55 - 15:20)</h3>
+                    <ul>
+                        <li>Which form should a student use to request equipment?</li>
+                        <li>Which three locations does the inventory system track?</li>
+                        <li>What action when adding new stock to inventory?</li>
+                        <li>How do you mark seminar equipment as returned?</li>
+                        <li>Name two modules that use the CrowPi kit</li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Wrap-up & Feedback (15:20 - 17:30)</h3>
+                    <ul>
+                        <li>Informal discussion and one-on-one questions</li>
+                        <li>Individual help with specific forms or devices</li>
+                        <li>Collect completed feedback forms</li>
+                        <li>Attendees get assistance from the best-suited team member</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- SLIDE 13: Preparation Checklist -->
+        <div class="slide content">
+            <h2>Preparation Checklist</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Task</th><th>Owner</th><th>Deadline</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Book venue and projector</td><td>Fatima</td><td>3 days before</td></tr>
+                        <tr><td>Print guidance documents (30 copies)</td><td>Goodluck</td><td>2 days before</td></tr>
+                        <tr><td>Print Device Inventory Guide with images (30 copies)</td><td>Goodluck</td><td>2 days before</td></tr>
+                        <tr><td>Test all IoT devices and charge batteries</td><td>Goodluck</td><td>1 day before</td></tr>
+                        <tr><td>Prepare quiz questions and answer sheet</td><td>Promise</td><td>2 days before</td></tr>
+                        <tr><td>Create attendance sheet and feedback forms</td><td>Promise</td><td>2 days before</td></tr>
+                        <tr><td>Send calendar invites to lecturers and students</td><td>Fatima</td><td>5 days before</td></tr>
+                        <tr><td>Prepare demo station layout map</td><td>Goodluck</td><td>2 days before</td></tr>
+                        <tr><td>Confirm Teams notifications are working</td><td>Fatima</td><td>1 day before</td></tr>
+                        <tr><td>Set up Wokwi and Tinkercad demo accounts</td><td>Fatima</td><td>2 days before</td></tr>
+                        <tr><td>Bring extension cables and power strips</td><td>All</td><td>Day of (arrive 11:30)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SLIDE 14: Post-Workshop -->
+        <div class="slide dark">
+            <h2>Post-Workshop Actions</h2>
+            <ul>
+                <li>Collect and review feedback forms within 24 hours</li>
+                <li>Share digital copies of all guidance documents via email</li>
+                <li>Upload attendance sheet to shared drive</li>
+                <li>Follow up on any unanswered questions from the Q&A</li>
+                <li>Review inventory records to ensure all demo equipment is accounted for</li>
+                <li>Schedule follow-up session if requested by staff or students</li>
+            </ul>
+            <div class="highlight-box" style="margin-top: 2em;">
+                <strong>Contact:</strong> Areej Fatima | afatima2@qa.com | QA Higher Education - Lab Inventory Management System
+            </div>
+        </div>
+
+    </div>
+
+    <div class="slide-counter" id="slideCounter">1 / 14</div>
+
+    <div class="nav-arrows">
+        <button class="nav-btn" id="prevBtn" onclick="prevSlide()">&#10094;</button>
+        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">&#10095;</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const counter = document.getElementById('slideCounter');
+        const progressBar = document.getElementById('progressBar');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+
+            counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                currentSlide = 0;
+                updateSlide();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                currentSlide = totalSlides - 1;
+                updateSlide();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        updateSlide();
+    </script>
+</body>
+</html>
